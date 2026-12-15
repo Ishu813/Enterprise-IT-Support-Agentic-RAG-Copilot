@@ -1,0 +1,9 @@
+[build]
+  # The FastAPI application renders the UI from templates/ during local/Docker
+  # runs. Netlify is a static host, so copy that UI and its assets into the
+  # directory Netlify publishes.
+  command = "mkdir -p dist && cp templates/index.html dist/index.html && cp -R static dist/static"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
