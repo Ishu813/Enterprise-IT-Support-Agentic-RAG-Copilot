@@ -6,7 +6,9 @@ pydantic-settings
 langgraph
 langchain
 langchain-core
-langchain-groq
+# Native Groq JSON-schema output (used by the routing and grading steps)
+# is supported from langchain-groq 0.3.8 onward.
+langchain-groq>=0.3.8
 langchain-huggingface
 langchain-pinecone
 langchain-community

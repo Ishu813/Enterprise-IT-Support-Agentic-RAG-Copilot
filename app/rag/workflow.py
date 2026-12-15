@@ -43,7 +43,13 @@ def add_trace(state: AgentState, message: str):
     return [*state.get("trace", []), message]
 
 def route_question(state: AgentState):
-    router = llm().with_structured_output(RouteDecision, method="json_mode")
+    # GPT-OSS supports Groq's native JSON-schema mode.  Unlike JSON object
+    # mode, it guarantees that the response matches our Pydantic schema.
+    router = llm().with_structured_output(
+        RouteDecision,
+        method="json_schema",
+        strict=True,
+    )
     decision = router.invoke(f"""
 You route messages for an enterprise IT support assistant.
 Use kb for questions about company IT policies, VPN, password reset, MFA, laptop setup,
@@ -62,7 +68,11 @@ def retrieve_kb(state: AgentState):
     return {"kb_docs": docs, "trace": add_trace(state, f"Private KB retrieval → {len(docs)} chunks")}
 
 def grade_kb(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
+    grader = llm().with_structured_output(
+        EvidenceGrade,
+        method="json_schema",
+        strict=True,
+    )
     context = "\n\n".join(f"Source: {d.metadata.get('source','unknown')}\n{d.page_content}" for d in state["kb_docs"])
     grade = grader.invoke(f"""
 You grade evidence for an enterprise IT support assistant.
@@ -96,7 +106,11 @@ def search_web(state: AgentState):
     }
 
 def grade_web(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
+    grader = llm().with_structured_output(
+        EvidenceGrade,
+        method="json_schema",
+        strict=True,
+    )
     grade = grader.invoke(f"""
 Question: {state['question']}
 Web evidence:\n{state['web_results']}
